@@ -22,6 +22,7 @@ from flask import Flask, g, request
 from .api.v1 import register_v1
 from .config import Config
 from .errors import register_error_handlers
+from .i18n import register_i18n
 from .health import bp as health_bp
 from .logging_config import configure_logging
 from .otel import init_tracing
@@ -38,6 +39,7 @@ def create_app(config: Config | None = None) -> Flask:
     init_tracing(app)
 
     register_error_handlers(app)
+    register_i18n(app)
     app.register_blueprint(health_bp)
     register_v1(app, app.config["API_PREFIX"])
 
