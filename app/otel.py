@@ -58,9 +58,12 @@ _SIGNED_IN_BODY = re.compile(
     re.I,
 )
 _URL_ATTRS = ("http.target", "http.url", "url.full", "url.query")
+_MASK_MARGIN = 2048  # 잘리는 경계에 걸친 토큰 · 주소도 통째로 가리도록 limit 뒤로 더 보는 길이
 _MASKS = (
     (re.compile(r"eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}"), "[토큰]"),
-    (re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+"), "[이메일]"),
+    # 앞이 같은 글자군이 아닌 곳에서만 시작한다 — 없으면 '@' 없는 긴 base64 한 덩어리(DAG 파일 PUT 180 KB)에서
+    # 시작 위치마다 끝까지 훑어 O(n²) 로 멈췄다(workflow-service DAG push 가 워커 타임아웃으로 죽음, 2026-12-12).
+    (re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(\.[\w-]+)+"), "[이메일]"),
     (re.compile(r"\b\d{6}-?[1-4]\d{6}\b"), "[주민번호]"),
     (re.compile(r"\b(?:\d{4}[- ]?){3}\d{4}\b"), "[카드번호]"),
     (re.compile(r"\b01[016789]-?\d{3,4}-?\d{4}\b"), "[전화번호]"),
@@ -133,10 +136,14 @@ def mask_body(text: str) -> str:
         text = json.dumps(_mask_value(json.loads(text)), ensure_ascii=False)
     except (ValueError, TypeError, RecursionError):
         pass
+    # 스팬에는 앞 limit 자만 싣는다 — 가림 정규식도 그 앞부분(+ 경계에 걸친 값을 위한 여유)에만 돌린다.
+    # 전체(최대 256 KB)에 돌리면 정규식 하나가 느려도 요청이 통째로 멈춘다.
+    total = len(text)
+    text = text[: limit + _MASK_MARGIN]
     for pattern, label in _MASKS:
         text = pattern.sub(label, text)
     text = _SIGNED_IN_BODY.sub(r"\1****", text)
-    return text if len(text) <= limit else text[:limit] + f"…(+{len(text) - limit}자)"
+    return text if total <= limit and len(text) <= limit else text[:limit] + f"…(+{max(total, len(text)) - limit}자)"
 
 
 def _secret_key(key) -> bool:
