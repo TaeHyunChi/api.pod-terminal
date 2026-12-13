@@ -17,6 +17,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      # Harbor 에 이미 있는 태그도 push 해 덮어쓴다. 같은 태그의 이미지가 깨져서 다시
+      # 만들어야 할 때만 쓴다.
+      overwrite:
+        description: '이미 Harbor 에 있는 태그도 덮어쓰기'
+        required: false
+        default: 'false'
 
 jobs:
   build:
@@ -64,6 +71,46 @@ jobs:
           fi
           echo "태그 일치 확인: $REPO:$TAG"
 
+      # Harbor 에 같은 태그가 이미 있으면 빌드만 하고 push 하지 않는다. 태그를 올리지 않은 push 도
+      # 같은 태그로 다시 올라가 운영이 쓰는 태그의 digest 가 바뀌어 왔다(tool-service 0.19.0 이
+      # 두 번 올라갔다). 태그를 올리지 않고 코드를 고치면 그 코드가 운영 태그 밑으로 조용히 들어갈
+      # 수도 있었다. 빌드는 그대로 돌려 빌드가 깨졌는지는 매번 확인한다.
+      #
+      # 잡 컨테이너가 아니라 dind 데몬에게 묻는다(GET /distribution/<이미지>/json).
+      # harbor.oncloud-ai.co.kr 을 노드 주소로 푸는 hostAliases 와 사설 CA 는 데몬 쪽에만
+      # 있다 — push 와 같은 길이다. 200 이면 있음, "not found" 가 든 500 이면 없음(Harbor 가
+      # 태그 · 저장소가 없을 때 이렇게 답한다), 그 밖의 응답은 판단하지 못한 것이라 경고를
+      # 남기고 예전처럼 push 한다. microfrontend 의 build-image.yaml 과 같은 검사다.
+      - name: Harbor 에 같은 태그가 있는지 확인
+        id: exists
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+          OVERWRITE: ${{ github.event.inputs.overwrite }}
+        run: |
+          REF="harbor.oncloud-ai.co.kr/${IMAGE#*/}"
+          SOCK=/var/run/docker.sock
+          case "${DOCKER_HOST:-}" in unix://*) SOCK="${DOCKER_HOST#unix://}" ;; esac
+          code=$(curl -sS --unix-socket "$SOCK" -o /tmp/distribution.json -w '%{http_code}' \
+            "http://localhost/distribution/$REF/json") || code=000
+          body=$(head -c 300 /tmp/distribution.json 2>/dev/null || true)
+          if [ "$code" = 200 ]; then
+            digest=$(grep -o '"digest":"sha256:[0-9a-f]*"' /tmp/distribution.json | head -1 | cut -d'"' -f4 || true)
+            if [ "$OVERWRITE" = true ]; then
+              echo "::warning::$REF 이 이미 있습니다($digest) — overwrite 를 켜서 덮어씁니다."
+              echo "push=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "$REF 이 이미 있습니다($digest) — 다시 push 하지 않습니다."
+              echo "이 변경을 내보내려면 태그를 올립니다. 같은 태그로 다시 올리려면 workflow_dispatch 의 overwrite 를 켭니다."
+              echo "push=false" >> "$GITHUB_OUTPUT"
+            fi
+          elif [ "$code" = 500 ] && printf '%s' "$body" | grep -q 'not found'; then
+            echo "$REF 은 아직 없습니다 — push 합니다."
+            echo "push=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Harbor 에 $REF 이 있는지 알 수 없습니다(HTTP $code ${body}) — 예전처럼 push 합니다."
+            echo "push=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: 빌드 + push
         env:
           HARBOR_USER: ${{ secrets.HARBOR_USER }}
@@ -84,6 +131,10 @@ jobs:
           # 자격은 관리자가 아니라 push 권한만 가진 로봇 계정이다.
           echo "$HARBOR_PASSWORD" | docker login "$PUSH_ADDR" -u "$HARBOR_USER" --password-stdin
           docker build -f Dockerfile -t "$IMAGE" -t "$PUSH_IMAGE" .
-          docker push "$PUSH_IMAGE"
+          if [ "${{ steps.exists.outputs.push }}" = true ]; then
+            docker push "$PUSH_IMAGE"
+            echo "push 완료: $PUSH_IMAGE (매니페스트 참조명: $IMAGE)"
+          else
+            echo "빌드 완료 — $PUSH_IMAGE 은 Harbor 에 이미 있어 push 하지 않았습니다."
+          fi
           docker logout "$PUSH_ADDR" >/dev/null 2>&1 || true
-          echo "push 완료: $PUSH_IMAGE (매니페스트 참조명: $IMAGE)"
