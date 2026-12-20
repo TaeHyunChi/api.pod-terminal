@@ -8,9 +8,9 @@
 
 import logging
 
-import jwt
 from flask import current_app, request
 
+from . import iam_tokens
 from .errors import Forbidden
 
 log = logging.getLogger(__name__)
@@ -62,13 +62,8 @@ def _claims(token: str) -> dict | None:
     if not token or not secret:
         return None
     try:
-        return jwt.decode(
-            token,
-            secret,
-            algorithms=[current_app.config.get("JWT_ALGORITHM", "HS256")],
-            options={"require": ["exp"], "verify_aud": False},
-        )
-    except jwt.InvalidTokenError as exc:
+        return iam_tokens.decode(token, current_app.config, verify_aud=False)
+    except iam_tokens.TokenError as exc:
         log.info("ws 토큰 거절: %s", exc)
         return None
 
@@ -81,13 +76,8 @@ def _subject(token: str) -> str | None:
     if not token or not secret:
         return None
     try:
-        claims = jwt.decode(
-            token,
-            secret,
-            algorithms=[current_app.config.get("JWT_ALGORITHM", "HS256")],
-            options={"require": ["exp"], "verify_aud": False},
-        )
-    except jwt.InvalidTokenError as exc:
+        claims = iam_tokens.decode(token, current_app.config, verify_aud=False)
+    except iam_tokens.TokenError as exc:
         log.info("ws 토큰 거절: %s", exc)
         return None
 
