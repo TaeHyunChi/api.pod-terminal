@@ -272,4 +272,30 @@ def decode(token: str, config, *, verify_aud: bool = True) -> dict:
 
     verify_aud=False — 예전 코드가 `aud` 를 보지 않던 자리(WebSocket `?token=` 등)에서 쓴다.
     """
-    return verifier_for(config, verify_aud=verify_aud).verify(token)
+    claims = verifier_for(config, verify_aud=verify_aud).verify(token)
+    return _with_service_admin(claims, config)
+
+
+#: 이 범위를 가진 서비스 토큰은 플랫폼 서비스에서 관리자 Role 을 가진 호출자로 대우한다.
+SERVICE_ADMIN_SCOPE = "iam.service.admin"
+
+
+def _with_service_admin(claims: dict, config) -> dict:
+    """IAM 이 발급한 서비스 토큰이 `iam.service.admin` 범위를 가지면 관리자 Role 을 실어 돌려준다.
+
+    스케줄러(Airflow)와 다른 솔루션의 백엔드는 예전에 공용 키로 관리자 Role 을 적은 토큰을 스스로 서명해 플랫폼을
+    불렀다. IAM 의 서비스 토큰에는 역할이 없으므로, 그 자리를 이 범위가 대신한다 — 등록부가 관리자 승인을 거쳐
+    클라이언트에만 주는 범위이고, 서비스들의 관리자 판정(`ADMIN_ROLE_ID in roleIds`)은 그대로 둔다.
+
+    사람 토큰(`typ: user` · `agent`)과 공용 키 토큰에는 적용하지 않는다 — 권한 목록에 이 키를 적어 넣어도
+    관리자가 되지 않는다.
+    """
+    if claims.get("_legacy") or claims.get("typ") != "service":
+        return claims
+    if SERVICE_ADMIN_SCOPE not in (claims.get("permissions") or []):
+        return claims
+    admin_role = _setting(config, "ADMIN_ROLE_ID") or "seed-admin"
+    roles = [r for r in (claims.get("roleIds") or []) if isinstance(r, str)]
+    if admin_role not in roles:
+        roles.append(admin_role)
+    return {**claims, "roleIds": roles}
