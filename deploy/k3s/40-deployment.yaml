@@ -53,6 +53,11 @@ spec:
           envFrom:
             - configMapRef:
                 name: pod-terminal-service-config
+            # IAM 서비스 클라이언트 자격(IAM_TOKEN_URL · IAM_CLIENT_ID · IAM_CLIENT_SECRET) — 있으면 서비스 간
+            # 호출 토큰을 IAM 에서 받고, 없으면 예전처럼 공용 키로 서명한다(app/iam_service.py).
+            - secretRef:
+                name: pod-terminal-service-iam-client
+                optional: true
           env:
             - name: JWT_SECRET
               valueFrom:
