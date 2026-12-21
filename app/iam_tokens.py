@@ -10,6 +10,8 @@
   IAM_ISSUER      RS256 토큰의 `iss`. 예: https://api.example.com/api/v1
   IAM_JWKS_URL    IAM 공개키 주소. 예: http://iam-auth.oncloud-ai-iam.svc:8200/api/v1/.well-known/jwks.json
   IAM_AUDIENCE    이 서비스가 속한 솔루션 id(기본 platform). RS256 토큰의 `aud` 에 들어 있어야 한다.
+                  쉼표로 여러 개를 주면 그중 하나만 맞아도 받는다 — 다른 솔루션 콘솔의 토큰으로도 불리는
+                  서비스가 쓴다(예: toolgateway,platform).
   IAM_ACCEPT_LEGACY_HS256   false 면 HS256 을 받지 않는다(전환 완료 후).
   JWT_SECRET · JWT_ISSUER · JWT_AUDIENCE   예전 HS256 검증 설정.
 """
@@ -105,7 +107,8 @@ class TokenVerifier:
     """IAM 토큰 검증기.
 
     issuer        — 기대하는 `iss`. RS256 토큰에는 필수로 검사한다.
-    audience      — 이 서비스가 속한 솔루션 id. 토큰 `aud` 에 들어 있어야 한다. None 이면 검사하지 않는다
+    audience      — 이 서비스가 속한 솔루션 id(문자열 또는 목록 — 목록이면 하나만 맞으면 된다).
+                    토큰 `aud` 에 들어 있어야 한다. None 이면 검사하지 않는다
                     (IAM 자신의 서비스처럼 모든 솔루션의 토큰을 받는 경우).
     jwks          — JwksCache. 없으면 RS256 토큰을 받지 않는다.
     legacy_secret — 이행기용 HS256 공용 시크릿. 없으면 HS256 토큰을 받지 않는다.
@@ -115,7 +118,7 @@ class TokenVerifier:
         self,
         *,
         issuer: str | None = None,
-        audience: str | None = None,
+        audience: str | list[str] | tuple[str, ...] | None = None,
         jwks: JwksCache | None = None,
         legacy_secret: str | None = None,
         legacy_issuer: str | None = None,
@@ -168,7 +171,10 @@ class TokenVerifier:
         if self.issuer:
             kwargs["issuer"] = self.issuer
         if self.audience:
-            kwargs["audience"] = self.audience
+            # 목록이면 그중 하나만 토큰 `aud` 에 있어도 통과한다(PyJWT 동작).
+            kwargs["audience"] = (
+                self.audience if isinstance(self.audience, str) else list(self.audience)
+            )
         else:
             options["verify_aud"] = False
         claims = jwt.decode(
@@ -213,6 +219,18 @@ def _setting(config, name: str):
     return value if value not in (None, "") else None
 
 
+def _audiences(value) -> tuple[str, ...] | None:
+    """`IAM_AUDIENCE` → 받는 대상 목록. 쉼표·공백으로 나눈다. 비면 None(검사하지 않음)."""
+    if value is None:
+        return None
+    if isinstance(value, (list, tuple, set)):
+        items = [str(v).strip() for v in value]
+    else:
+        items = str(value).replace(",", " ").split()
+    items = tuple(dict.fromkeys(i for i in items if i))
+    return items or None
+
+
 def _truthy(value, default: bool) -> bool:
     if value is None:
         return default
@@ -227,7 +245,7 @@ def verifier_for(config, *, verify_aud: bool = True) -> TokenVerifier:
     key = (
         _setting(config, "IAM_ISSUER"),
         _setting(config, "IAM_JWKS_URL"),
-        (_setting(config, "IAM_AUDIENCE") or "platform") if verify_aud else None,
+        _audiences(_setting(config, "IAM_AUDIENCE") or "platform") if verify_aud else None,
         _setting(config, "JWT_SECRET") if accept_legacy else None,
         _setting(config, "JWT_ISSUER"),
         _setting(config, "JWT_AUDIENCE") if verify_aud else None,

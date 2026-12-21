@@ -1,0 +1,108 @@
+"""서비스 토큰(플랫폼 서비스용 단일 파일) — 원본: lib.iam-common `iam_common/service_token.py`.
+
+이 파일은 플랫폼 서비스에 **같은 내용으로** 들어간다. 고칠 때는 lib.iam-common 에서 고치고
+`tools/patch_platform.py` 로 다시 퍼뜨린다(서비스에서 직접 고치지 않는다).
+
+서비스가 공용 시크릿(JWT_SECRET)으로 `svc:` 토큰을 직접 서명하던 것을 대신한다. IAM 에 등록한 서비스
+클라이언트 자격으로 `POST /auth/token`(client_credentials)을 불러 RS256 토큰을 받고 만료 직전까지 캐시한다.
+
+설정(Flask config 에 없으면 환경 변수에서 읽는다) — 셋이 모두 있어야 켜진다:
+  IAM_TOKEN_URL       예: http://iam-auth.oncloud-ai-iam.svc.cluster.local:8200/api/v1/auth/token
+  IAM_CLIENT_ID       등록된 서비스 클라이언트 id. 토큰의 `sub` 는 `svc:<id>` 가 된다.
+  IAM_CLIENT_SECRET   그 비밀값
+
+쓰는 법 — 자체 서명하던 함수의 맨 앞에서:
+
+    token = iam_service.client_token(current_app.config)
+    if token:
+        return token
+    ... (예전 자체 서명 — 자격을 주기 전까지, 그리고 IAM 이 잠시 닿지 않을 때의 이행기 경로)
+
+자격이 없으면 None 을 돌려준다. 자격이 있는데 발급에 실패해도 None 이다(경고 로그) — 호출부가 예전 경로로
+내려간다. 공용 시크릿을 받지 않게 된 뒤에는 그 토큰이 거절되므로, 실패는 상대 서비스의 401 로 드러난다.
+"""
+
+import base64
+import json
+import logging
+import os
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+log = logging.getLogger(__name__)
+
+_lock = threading.Lock()
+#: (token_url, client_id) → (token, expires_at)
+_cache: dict[tuple, tuple[str, float]] = {}
+#: 발급 실패 뒤 다시 시도하기까지 — 닿지 않는 IAM 을 요청마다 두드리지 않는다.
+_RETRY_AFTER = 15.0
+_failed_at: dict[tuple, float] = {}
+
+
+def _setting(config, name: str):
+    value = config.get(name) if config is not None else None
+    if value in (None, ""):
+        value = os.environ.get(name)
+    return value if value not in (None, "") else None
+
+
+def configured(config) -> bool:
+    return all(_setting(config, k) for k in ("IAM_TOKEN_URL", "IAM_CLIENT_ID", "IAM_CLIENT_SECRET"))
+
+
+def _fetch(url: str, client_id: str, secret: str, timeout: float) -> tuple[str, float]:
+    basic = base64.b64encode(f"{client_id}:{secret}".encode()).decode()
+    req = urllib.request.Request(  # noqa: S310 (설정한 주소)
+        url,
+        data=urllib.parse.urlencode({"grant_type": "client_credentials"}).encode(),
+        headers={
+            "Authorization": f"Basic {basic}",
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
+        body = json.loads(resp.read().decode("utf-8"))
+    token = body.get("access_token")
+    if not token:
+        raise ValueError("응답에 access_token 이 없습니다.")
+    return token, time.time() + float(body.get("expires_in", 300))
+
+
+def client_token(config, *, skew: float = 30.0, timeout: float = 5.0) -> str | None:
+    """IAM 서비스 클라이언트 토큰. 자격이 없거나 발급하지 못하면 None."""
+    url = _setting(config, "IAM_TOKEN_URL")
+    client_id = _setting(config, "IAM_CLIENT_ID")
+    secret = _setting(config, "IAM_CLIENT_SECRET")
+    if not (url and client_id and secret):
+        return None
+    key = (url, client_id)
+    with _lock:
+        now = time.time()
+        found = _cache.get(key)
+        if found and now < found[1] - skew:
+            return found[0]
+        if now - _failed_at.get(key, 0.0) < _RETRY_AFTER:
+            return None
+        try:
+            found = _fetch(url, client_id, secret, timeout)
+        except urllib.error.HTTPError as exc:
+            log.warning("IAM 서비스 토큰 발급 실패(%s, client=%s)", exc.code, client_id)
+        except Exception as exc:  # noqa: BLE001 - 연결 실패·형식 오류 모두 예전 경로로
+            log.warning("IAM 서비스 토큰 발급 실패(client=%s): %s", client_id, exc)
+        else:
+            _cache[key] = found
+            _failed_at.pop(key, None)
+            return found[0]
+        _failed_at[key] = now
+        return None
+
+
+def reset() -> None:
+    """캐시를 비운다(테스트용)."""
+    with _lock:
+        _cache.clear()
+        _failed_at.clear()

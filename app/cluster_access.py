@@ -155,6 +155,12 @@ def resolve(cluster_id: str | None) -> Access:
 
 
 def _service_token() -> str:
+    # IAM 서비스 클라이언트 자격이 있으면 그 토큰(RS256)을 쓴다 — app/iam_service.py. 없으면 아래 자체 서명.
+    from . import iam_service
+
+    issued = iam_service.client_token(current_app.config)
+    if issued:
+        return issued
     now = dt.datetime.now(dt.UTC)
     return jwt.encode(
         {
