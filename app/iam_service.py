@@ -18,6 +18,9 @@
         return token
     ... (예전 자체 서명 — 자격을 주기 전까지, 그리고 IAM 이 잠시 닿지 않을 때의 이행기 경로)
 
+사용자를 대신하는 토큰(스케줄 실행 · 배치)은 `delegated_token(config, user_id)`, 사람 없는 에이전트 실행은
+`agent_run_token(config, agent_id, source, ttl)` 로 받는다(`POST /auth/delegate`).
+
 자격이 없으면 None 을 돌려준다. 자격이 있는데 발급에 실패해도 None 이다(경고 로그) — 호출부가 예전 경로로
 내려간다. 공용 시크릿을 받지 않게 된 뒤에는 그 토큰이 거절되므로, 실패는 상대 서비스의 401 로 드러난다.
 """
@@ -99,6 +102,60 @@ def client_token(config, *, skew: float = 30.0, timeout: float = 5.0) -> str | N
             return found[0]
         _failed_at[key] = now
         return None
+
+
+def _delegate(config, body: dict, timeout: float) -> str | None:
+    """`POST /auth/delegate` — 이 서비스의 클라이언트 토큰으로 부른다. 실패하면 None."""
+    url = _setting(config, "IAM_DELEGATE_URL")
+    if not url:
+        token_url = _setting(config, "IAM_TOKEN_URL") or ""
+        if not token_url.endswith("/token"):
+            return None
+        url = token_url[: -len("/token")] + "/delegate"
+    bearer = client_token(config, timeout=timeout)
+    if not bearer:
+        return None
+    req = urllib.request.Request(  # noqa: S310 (설정한 주소)
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Authorization": f"Bearer {bearer}", "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
+            return json.loads(resp.read().decode("utf-8")).get("token") or None
+    except urllib.error.HTTPError as exc:
+        log.warning("IAM 위임 토큰 발급 실패(%s, client=%s)", exc.code, _setting(config, "IAM_CLIENT_ID"))
+    except Exception as exc:  # noqa: BLE001
+        log.warning("IAM 위임 토큰 발급 실패(client=%s): %s", _setting(config, "IAM_CLIENT_ID"), exc)
+    return None
+
+
+def delegated_token(
+    config, user_id: str | None, *, ttl_seconds: int | None = None, context: dict | None = None, timeout: float = 5.0
+) -> str | None:
+    """사용자를 대신해 부를 토큰(스케줄 실행 · 배치) — 클라이언트에 범위 `iam.token.delegate` 가 있어야 한다.
+
+    역할 · 권한은 IAM 이 **지금의 사용자**에서 다시 읽는다(저장해 둔 옛 역할을 싣지 않는다). 자격이 없거나,
+    사용자가 없거나, 발급하지 못하면 None — 호출부가 예전 자체 서명(이행기)이나 서비스 토큰으로 내려간다.
+    캐시하지 않는다(작업마다 한 번 받는 토큰이다).
+    """
+    if not user_id or not configured(config):
+        return None
+    body: dict = {"userId": user_id}
+    if ttl_seconds:
+        body["ttlSeconds"] = int(ttl_seconds)
+    if context:
+        body["context"] = context
+    return _delegate(config, body, timeout)
+
+
+def agent_run_token(config, agent_id: str, source: str, ttl_seconds: int, *, timeout: float = 5.0) -> str | None:
+    """사람 없는 에이전트 실행의 실행기 토큰(`sub: ext:<source>`) — 범위 `iam.token.agent-run`. 못 받으면 None."""
+    if not configured(config):
+        return None
+    body = {"agentRun": {"agentId": agent_id, "source": source}, "ttlSeconds": int(ttl_seconds)}
+    return _delegate(config, body, timeout)
 
 
 def reset() -> None:
