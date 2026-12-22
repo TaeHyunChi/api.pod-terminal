@@ -338,6 +338,42 @@ CATALOG = {
    "ja": "Harbor イメージではないため、スキャンを要求できません。",
    "zh": "该镜像不是 Harbor 镜像,无法请求扫描。"
   },
+  "IAM 서비스 토큰을 받지 못해 tool-service 에 인증할 수 없습니다.": {
+   "en": "Cannot authenticate with tool-service because an IAM service token could not be obtained.",
+   "es": "No se puede autenticar con tool-service porque no se pudo obtener un token de servicio de IAM.",
+   "ja": "IAM サービストークンを取得できないため、tool-service に認証できません。",
+   "zh": "未能获取 IAM 服务令牌,无法向 tool-service 认证。"
+  },
+  "IAM 서비스 토큰을 받지 못해 배포 관리에 인증할 수 없습니다.": {
+   "en": "Cannot authenticate with Deploy Management because an IAM service token could not be obtained.",
+   "es": "No se puede autenticar con la gestión de despliegues porque no se pudo obtener un token de servicio de IAM.",
+   "ja": "IAM サービストークンを取得できないため、デプロイ管理に認証できません。",
+   "zh": "未能获取 IAM 服务令牌,无法向部署管理认证。"
+  },
+  "IAM 서비스 토큰을 받지 못해 클러스터 관리 서비스에 인증할 수 없습니다.": {
+   "en": "Cannot authenticate with the cluster management service because an IAM service token could not be obtained.",
+   "es": "No se puede autenticar con el servicio de gestión de clústeres porque no se pudo obtener un token de servicio de IAM.",
+   "ja": "IAM サービストークンを取得できないため、クラスター管理サービスに認証できません。",
+   "zh": "未能获取 IAM 服务令牌,无法向集群管理服务认证。"
+  },
+  "IAM 서비스 토큰을 받지 못해 클러스터 접속 정보를 가져올 수 없습니다.": {
+   "en": "Cluster access information cannot be retrieved because an IAM service token could not be obtained.",
+   "es": "No se puede obtener la información de acceso al clúster porque no se pudo obtener un token de servicio de IAM.",
+   "ja": "IAM サービストークンを取得できないため、クラスター接続情報を取得できません。",
+   "zh": "未能获取 IAM 服务令牌,无法获取集群访问信息。"
+  },
+  "IAM 에서 실행기 토큰을 받지 못했습니다.": {
+   "en": "The runner token could not be obtained from IAM.",
+   "es": "No se pudo obtener el token del ejecutor desde IAM.",
+   "ja": "IAM から実行器トークンを取得できませんでした。",
+   "zh": "未能从 IAM 获取执行器令牌。"
+  },
+  "IAM 에서 요청자 위임 토큰을 받지 못했습니다.": {
+   "en": "The requester's delegated token could not be obtained from IAM.",
+   "es": "No se pudo obtener el token delegado del solicitante desde IAM.",
+   "ja": "IAM から依頼者の委任トークンを取得できませんでした。",
+   "zh": "未能从 IAM 获取请求者的委托令牌。"
+  },
   "ID 토큰 nonce 가 일치하지 않습니다.": {
    "en": "The ID token nonce does not match.",
    "es": "El nonce del token de ID no coincide.",
@@ -386,6 +422,12 @@ CATALOG = {
    "ja": "JSON 本文が必要です。",
    "zh": "需要 JSON 请求体。"
   },
+  "JWKS url 또는 loader 가 필요합니다.": {
+   "en": "A JWKS url or loader is required.",
+   "es": "Se requiere una url de JWKS o un loader.",
+   "ja": "JWKS の url または loader が必要です。",
+   "zh": "需要 JWKS url 或 loader。"
+  },
   "JWT_SECRET 이 설정되지 않아 토큰을 발급할 수 없습니다.": {
    "en": "A token cannot be issued because JWT_SECRET is not set.",
    "es": "No se puede emitir el token porque JWT_SECRET no está configurado.",
@@ -397,18 +439,6 @@ CATALOG = {
    "es": "No se puede cifrar el secreto del IdP porque falta JWT_SECRET.",
    "ja": "JWT_SECRET がないため、IdP シークレットを暗号化できません。",
    "zh": "缺少 JWT_SECRET,无法加密 IdP 密钥。"
-  },
-  "JWT_SECRET 이 없어 tool-service 에 인증할 수 없습니다.": {
-   "en": "Cannot authenticate with tool-service because JWT_SECRET is missing.",
-   "es": "No se puede autenticar con tool-service porque falta JWT_SECRET.",
-   "ja": "JWT_SECRET がないため、tool-service に認証できません。",
-   "zh": "缺少 JWT_SECRET,无法向 tool-service 认证。"
-  },
-  "JWT_SECRET 이 없어 배포 관리에 인증할 수 없습니다.": {
-   "en": "Cannot authenticate with Deploy Management because JWT_SECRET is missing.",
-   "es": "No se puede autenticar con la gestión de despliegues porque falta JWT_SECRET.",
-   "ja": "JWT_SECRET がないため、デプロイ管理に認証できません。",
-   "zh": "缺少 JWT_SECRET,无法向部署管理认证。"
   },
   "K8S_API_URL 이 없습니다.": {
    "en": "K8S_API_URL is missing.",
@@ -3416,6 +3446,12 @@ CATALOG = {
    "ja": "targetType(agentまたはserving)とtargetIdが必要です。",
    "zh": "需要targetType(agent或serving)和targetId。"
   },
+  "targets 는 문자열 배열이어야 합니다.": {
+   "en": "targets must be an array of strings.",
+   "es": "targets debe ser un arreglo de cadenas.",
+   "ja": "targets は文字列の配列である必要があります。",
+   "zh": "targets 必须是字符串数组。"
+  },
   "targets 는 하나 이상이어야 합니다.": {
    "en": "targets must contain at least one item.",
    "es": "targets debe contener al menos un elemento.",
@@ -3896,6 +3932,12 @@ CATALOG = {
    "ja": "weightBは0~100の整数である必要があります。",
    "zh": "weightB必须是0~100之间的整数。"
   },
+  "whenValues · whenPath 는 whenColumn 과 함께 써야 합니다.": {
+   "en": "whenValues and whenPath must be used together with whenColumn.",
+   "es": "whenValues y whenPath deben usarse junto con whenColumn.",
+   "ja": "whenValues・whenPath は whenColumn と一緒に指定する必要があります。",
+   "zh": "whenValues · whenPath 必须与 whenColumn 一起使用。"
+  },
   "winner 는 A 또는 B 여야 합니다.": {
    "en": "winner must be A or B.",
    "es": "winner debe ser A o B.",
@@ -4100,6 +4142,18 @@ CATALOG = {
    "ja": "審査前のアプリは、デベロッパーセンターに登録したメンバーのみログインできます。全社公開するには審査を申請してください。",
    "zh": "审核前的应用只有在开发者中心注册的成员才能登录。如需全公司开放，请申请审核。"
   },
+  "검토 큐의 후보를 채택·수정·병합·기각하고 개념·계층·관계·공리를 고칠 수 있다.": {
+   "en": "Can accept, edit, merge and reject candidates in the review queue and edit concepts, hierarchies, relations and axioms.",
+   "es": "Puede aceptar, editar, fusionar y rechazar candidatos de la cola de revisión y editar conceptos, jerarquías, relaciones y axiomas.",
+   "ja": "レビューキューの候補を採用・修正・統合・却下し、概念・階層・関係・公理を編集できる。",
+   "zh": "可以采纳、修改、合并、驳回审核队列中的候选项,并修改概念、层级、关系和公理。"
+  },
+  "게시 게이트를 확인하고 온톨로지 버전을 게시할 수 있다.": {
+   "en": "Can check the publish gate and publish ontology versions.",
+   "es": "Puede comprobar la puerta de publicación y publicar versiones de la ontología.",
+   "ja": "公開ゲートを確認し、オントロジーバージョンを公開できる。",
+   "zh": "可以检查发布门禁并发布本体版本。"
+  },
   "게시 실패": {
    "en": "Publish failed",
    "es": "Error al publicar",
@@ -4214,11 +4268,17 @@ CATALOG = {
    "ja": "修正する内容がありません — すでに対象バージョン以上になっています。",
    "zh": "没有需要修复的内容 — 已经升级到目标版本或更高版本。"
   },
-  "공유 대상 id 중 존재하지 않는 사용자/프로젝트가 있습니다.": {
-   "en": "Some of the share target ids refer to users/projects that do not exist.",
-   "es": "Algunos de los id de destino para compartir corresponden a usuarios/proyectos que no existen.",
-   "ja": "共有先 id の中に存在しないユーザー/プロジェクトがあります。",
-   "zh": "共享对象 id 中存在不存在的用户/项目。"
+  "골드셋·평가 실행·감사 표본·캘리브레이션·게시 게이트 규칙을 관리할 수 있다.": {
+   "en": "Can manage gold sets, evaluation runs, audit samples, calibration and publish gate rules.",
+   "es": "Puede gestionar conjuntos de referencia, ejecuciones de evaluación, muestras de auditoría, calibración y reglas de la puerta de publicación.",
+   "ja": "ゴールドセット・評価実行・監査サンプル・キャリブレーション・公開ゲートルールを管理できる。",
+   "zh": "可以管理黄金集、评估运行、审计样本、校准和发布门禁规则。"
+  },
+  "공유 대상 id 중 존재하지 않는 프로젝트가 있습니다.": {
+   "en": "Some of the share target ids refer to projects that do not exist.",
+   "es": "Algunos de los id de destino para compartir corresponden a proyectos que no existen.",
+   "ja": "共有先 id の中に存在しないプロジェクトがあります。",
+   "zh": "共享目标 id 中有不存在的项目。"
   },
   "공유(shared) 게시판이 아닌 게시판(공지 등)에 글을 올릴 수 있다.": {
    "en": "Posts can be made to boards other than the shared board (such as announcements).",
@@ -5089,6 +5149,12 @@ CATALOG = {
    "es": "No se encontró el Deployment base para crear el ejecutor por lotes.",
    "ja": "バッチ実行器を作成するための基準 Deployment が見つかりません。",
    "zh": "找不到用于创建批处理执行器的基准 Deployment。"
+  },
+  "배치 요청자가 사용자가 아니어서 IAM 위임 토큰을 받을 수 없습니다.": {
+   "en": "An IAM delegated token cannot be obtained because the batch requester is not a user.",
+   "es": "No se puede obtener un token delegado de IAM porque el solicitante del lote no es un usuario.",
+   "ja": "バッチの依頼者がユーザーではないため、IAM 委任トークンを取得できません。",
+   "zh": "批处理请求者不是用户,无法获取 IAM 委托令牌。"
   },
   "배치를 찾을 수 없습니다.": {
    "en": "The batch could not be found.",
@@ -6044,12 +6110,6 @@ CATALOG = {
    "ja": "実行ファイルストレージが設定されていません。",
    "zh": "未配置运行文件存储。"
   },
-  "실행기 토큰을 서명할 수 없습니다(JWT_SECRET 이 없습니다).": {
-   "en": "The runner token cannot be signed (JWT_SECRET is missing).",
-   "es": "No se puede firmar el token del ejecutor (falta JWT_SECRET).",
-   "ja": "実行器トークンに署名できません(JWT_SECRET がありません)。",
-   "zh": "无法为执行器令牌签名(缺少 JWT_SECRET)。"
-  },
   "실행한 사람·관리자만 지울 수 있습니다.": {
    "en": "Only the person who ran it or an administrator can delete it.",
    "es": "Solo quien lo ejecutó o un administrador puede eliminarlo.",
@@ -6337,6 +6397,36 @@ CATALOG = {
    "es": "Repositorio de código fuente de agentes de la plataforma 온클라우드 AI (generado automáticamente)",
    "ja": "온클라우드 AI プラットフォーム エージェントソースリポジトリ(自動生成)",
    "zh": "온클라우드 AI 平台智能体源代码仓库(自动生成)"
+  },
+  "온톨로지 문서·개념 검색, 그래프 탐색, 질의응답을 쓸 수 있다.": {
+   "en": "Can use ontology document and concept search, graph exploration and question answering.",
+   "es": "Puede usar la búsqueda de documentos y conceptos de la ontología, la exploración de grafos y las preguntas y respuestas.",
+   "ja": "オントロジーのドキュメント・概念検索、グラフ探索、質疑応答を利用できる。",
+   "zh": "可以使用本体文档与概念搜索、图谱探索和问答。"
+  },
+  "온톨로지 빌더의 관리 기능(사용자·그룹·역할·API 키·LLM 제공자·프롬프트·설정)과 시스템 연동 API(디렉터리 동기화·LLM 전환·지식 연계·도구 등록)를 쓸 수 있다.": {
+   "en": "Can use the Ontology Builder's administration features (users, groups, roles, API keys, LLM providers, prompts, settings) and system integration APIs (directory sync, LLM switching, knowledge linking, tool registration).",
+   "es": "Puede usar las funciones de administración del Ontology Builder (usuarios, grupos, roles, claves de API, proveedores de LLM, prompts, configuración) y las API de integración del sistema (sincronización de directorio, cambio de LLM, vinculación de conocimiento, registro de herramientas).",
+   "ja": "オントロジービルダーの管理機能(ユーザー・グループ・ロール・API キー・LLM プロバイダー・プロンプト・設定)とシステム連携 API(ディレクトリ同期・LLM 切り替え・ナレッジ連携・ツール登録)を利用できる。",
+   "zh": "可以使用本体构建器的管理功能(用户、组、角色、API 密钥、LLM 提供方、提示词、设置)和系统集成 API(目录同步、LLM 切换、知识关联、工具注册)。"
+  },
+  "온톨로지 프로젝트를 만들고 설정·멤버를 바꾸며 개념·계층·관계·공리를 직접 고칠 수 있다.": {
+   "en": "Can create ontology projects, change their settings and members, and directly edit concepts, hierarchies, relations and axioms.",
+   "es": "Puede crear proyectos de ontología, cambiar su configuración y miembros, y editar directamente conceptos, jerarquías, relaciones y axiomas.",
+   "ja": "オントロジープロジェクトを作成し、設定・メンバーを変更し、概念・階層・関係・公理を直接編集できる。",
+   "zh": "可以创建本体项目、更改设置和成员,并直接修改概念、层级、关系和公理。"
+  },
+  "온톨로지 프로젝트에 문서를 올리고 다시 파싱하거나 지울 수 있다.": {
+   "en": "Can upload documents to an ontology project and re-parse or delete them.",
+   "es": "Puede subir documentos a un proyecto de ontología y volver a analizarlos o eliminarlos.",
+   "ja": "オントロジープロジェクトにドキュメントをアップロードし、再パースまたは削除できる。",
+   "zh": "可以向本体项目上传文档,并重新解析或删除。"
+  },
+  "온톨로지 프로젝트의 문서·개념·계층·관계·공리·버전을 조회하고 내려받을 수 있다.": {
+   "en": "Can view and download the documents, concepts, hierarchies, relations, axioms and versions of an ontology project.",
+   "es": "Puede consultar y descargar los documentos, conceptos, jerarquías, relaciones, axiomas y versiones de un proyecto de ontología.",
+   "ja": "オントロジープロジェクトのドキュメント・概念・階層・関係・公理・バージョンを閲覧・ダウンロードできる。",
+   "zh": "可以查看和下载本体项目的文档、概念、层级、关系、公理和版本。"
   },
   "올바른 파일 경로가 아닙니다.": {
    "en": "This is not a valid file path.",
@@ -6649,6 +6739,12 @@ CATALOG = {
    "es": "La respuesta no tiene el campo \"success\".",
    "ja": "レスポンスに \"success\" フィールドがありません。",
    "zh": "响应中没有 \"success\" 字段。"
+  },
+  "응답에 access_token 이 없습니다.": {
+   "en": "The response has no access_token.",
+   "es": "La respuesta no contiene access_token.",
+   "ja": "レスポンスに access_token がありません。",
+   "zh": "响应中没有 access_token。"
   },
   "응답에 잡 id 가 없습니다.": {
    "en": "The response has no job id.",
@@ -7813,6 +7909,12 @@ CATALOG = {
    "es": "Las claves de permisos adicionales solo pueden ser modificadas por administradores.",
    "ja": "追加権限キーは管理者のみ変更できます。",
    "zh": "附加权限密钥只能由管理员更改。"
+  },
+  "추출 파이프라인(용어·개념·계층·관계·공리)의 설정을 바꾸고 실행·취소할 수 있다.": {
+   "en": "Can change the settings of the extraction pipeline (terms, concepts, hierarchies, relations, axioms) and run or cancel it.",
+   "es": "Puede cambiar la configuración del pipeline de extracción (términos, conceptos, jerarquías, relaciones, axiomas) y ejecutarlo o cancelarlo.",
+   "ja": "抽出パイプライン(用語・概念・階層・関係・公理)の設定を変更し、実行・キャンセルできる。",
+   "zh": "可以更改抽取流水线(术语、概念、层级、关系、公理)的设置,并运行或取消。"
   },
   "출력을 초기화하지 못했습니다.": {
    "en": "Failed to initialize the output.",
@@ -9175,6 +9277,14 @@ CATALOG = {
    "zh": "无法保存 CI 名称 '{0}'(名称重复)。"
   },
   {
+   "en": "CSV values do not match the data spec ({0} issue(s)) — row {1} {2}: {3}",
+   "es": "Los valores del CSV no cumplen la especificación de datos ({0} caso(s)) — fila {1} {2}: {3}",
+   "ja": "CSV の値がデータ仕様に合いません({0}件) — {1}行 {2}: {3}",
+   "ko": "CSV 값이 데이터 규격에 맞지 않습니다({0}건) — {1}행 {2}: {3}",
+   "re": "^CSV\\ 값이\\ 데이터\\ 규격에\\ 맞지\\ 않습니다\\((.+?)건\\)\\ —\\ (.+?)행\\ (.+?):\\ (.+?)$",
+   "zh": "CSV 值不符合数据规格({0} 处)— 第 {1} 行 {2}:{3}"
+  },
+  {
    "en": "Failed to delete the DAG file: {0}",
    "es": "Error al eliminar el archivo DAG: {0}",
    "ja": "DAGファイルの削除に失敗しました: {0}",
@@ -9349,6 +9459,14 @@ CATALOG = {
    "ko": "HTTP 접속 실패: {0}",
    "re": "^HTTP\\ 접속\\ 실패:\\ (.+?)$",
    "zh": "HTTP 连接失败:{0}"
+  },
+  {
+   "en": "An IAM service token could not be obtained: {0}",
+   "es": "No se pudo obtener un token de servicio de IAM: {0}",
+   "ja": "IAM サービストークンを取得できませんでした: {0}",
+   "ko": "IAM 서비스 토큰을 받지 못했습니다: {0}",
+   "re": "^IAM\\ 서비스\\ 토큰을\\ 받지\\ 못했습니다:\\ (.+?)$",
+   "zh": "未能获取 IAM 服务令牌:{0}"
   },
   {
    "en": "The ID token is invalid: {0}",
@@ -9975,6 +10093,14 @@ CATALOG = {
    "zh": "ci:应用 CI '{0}' 的工作流{1}"
   },
   {
+   "en": "condition must be a string of at most {0} characters.",
+   "es": "condition debe ser una cadena de {0} caracteres como máximo.",
+   "ja": "condition は {0} 文字以下の文字列である必要があります。",
+   "ko": "condition 은 {0}자 이하의 문자열이어야 합니다.",
+   "re": "^condition\\ 은\\ (.+?)자\\ 이하의\\ 문자열이어야\\ 합니다\\.$",
+   "zh": "condition 必须是不超过 {0} 个字符的字符串。"
+  },
+  {
    "en": "config.{0} is required (it can be filled in with discover).",
    "es": "Se requiere config.{0} (se puede rellenar con discover).",
    "ja": "config.{0}が必要です(discoverで入力できます)。",
@@ -10092,6 +10218,14 @@ CATALOG = {
    "ja": "directionは{0}のいずれかである必要があります。",
    "ko": "direction 은 {0} 중 하나여야 합니다.",
    "re": "^direction\\ 은\\ (.+?)\\ 중\\ 하나여야\\ 합니다\\.$",
+   "zh": "direction 必须是 {0} 之一。"
+  },
+  {
+   "en": "direction must be one of {0}.",
+   "es": "direction debe ser uno de {0}.",
+   "ja": "direction は {0} のいずれかです。",
+   "ko": "direction 은 {0} 중 하나입니다.",
+   "re": "^direction\\ 은\\ (.+?)\\ 중\\ 하나입니다\\.$",
    "zh": "direction 必须是 {0} 之一。"
   },
   {
@@ -11631,6 +11765,38 @@ CATALOG = {
    "zh": "spec.columns 的 type 必须是 {0} 之一:{1}"
   },
   {
+   "en": "min is greater than max in spec.columns[{0}].",
+   "es": "En spec.columns[{0}], min es mayor que max.",
+   "ja": "spec.columns[{0}] の min が max より大きいです。",
+   "ko": "spec.columns[{0}] 의 min 이 max 보다 큽니다.",
+   "re": "^spec\\.columns\\[(.+?)\\]\\ 의\\ min\\ 이\\ max\\ 보다\\ 큽니다\\.$",
+   "zh": "spec.columns[{0}] 的 min 大于 max。"
+  },
+  {
+   "en": "min/max in spec.columns[{0}] can only be used when type is number or integer.",
+   "es": "min/max en spec.columns[{0}] solo puede usarse cuando type es number o integer.",
+   "ja": "spec.columns[{0}] の min/max は type が number・integer の場合のみ使用できます。",
+   "ko": "spec.columns[{0}] 의 min/max 는 type 이 number·integer 일 때만 쓸 수 있습니다.",
+   "re": "^spec\\.columns\\[(.+?)\\]\\ 의\\ min/max\\ 는\\ type\\ 이\\ number·integer\\ 일\\ 때만\\ 쓸\\ 수\\ 있습니다\\.$",
+   "zh": "spec.columns[{0}] 的 min/max 仅在 type 为 number·integer 时可用。"
+  },
+  {
+   "en": "spec.columns[{0}].allowed must be a list of values.",
+   "es": "spec.columns[{0}].allowed debe ser una lista de valores.",
+   "ja": "spec.columns[{0}].allowed は値のリストである必要があります。",
+   "ko": "spec.columns[{0}].allowed 는 값 목록이어야 합니다.",
+   "re": "^spec\\.columns\\[(.+?)\\]\\.allowed\\ 는\\ 값\\ 목록이어야\\ 합니다\\.$",
+   "zh": "spec.columns[{0}].allowed 必须是值列表。"
+  },
+  {
+   "en": "spec.columns[{0}].{1} must be a number.",
+   "es": "spec.columns[{0}].{1} debe ser un número.",
+   "ja": "spec.columns[{0}].{1} は数値である必要があります。",
+   "ko": "spec.columns[{0}].{1} 는 숫자여야 합니다.",
+   "re": "^spec\\.columns\\[(.+?)\\]\\.(.+?)\\ 는\\ 숫자여야\\ 합니다\\.$",
+   "zh": "spec.columns[{0}].{1} 必须是数字。"
+  },
+  {
    "en": "sso-service call failed: {0}",
    "es": "Error al llamar a sso-service: {0}",
    "ja": "sso-service の呼び出しに失敗しました: {0}",
@@ -12653,6 +12819,14 @@ CATALOG = {
    "ko": "{0} 에는 nodes 와 edges 배열이 필요합니다.",
    "re": "^(.+?)\\ 에는\\ nodes\\ 와\\ edges\\ 배열이\\ 필요합니다\\.$",
    "zh": "{0} 需要 nodes 和 edges 数组。"
+  },
+  {
+   "en": "{0} The old vectors were not deleted — please reindex the documents.",
+   "es": "{0} Los vectores antiguos no se eliminaron — vuelva a indexar los documentos.",
+   "ja": "{0} 古いベクトルは削除していません — ドキュメントを再インデックスしてください。",
+   "ko": "{0} 옛 벡터는 지우지 않았습니다 — 문서를 다시 색인해 주세요.",
+   "re": "^(.+?)\\ 옛\\ 벡터는\\ 지우지\\ 않았습니다\\ —\\ 문서를\\ 다시\\ 색인해\\ 주세요\\.$",
+   "zh": "{0} 旧向量未删除 — 请重新索引文档。"
   },
   {
    "en": "{0} must be between 0 and {1}.",
@@ -14077,6 +14251,14 @@ CATALOG = {
    "ko": "개발환경 저장소의 {0} 를 읽지 못했습니다: {1}",
    "re": "^개발환경\\ 저장소의\\ (.+?)\\ 를\\ 읽지\\ 못했습니다:\\ (.+?)$",
    "zh": "无法读取开发环境仓库中的 {0}: {1}"
+  },
+  {
+   "en": "Cannot apply because personal information was detected: {0}.{1}",
+   "es": "No se puede aplicar porque se detectó información personal: {0}.{1}",
+   "ja": "個人情報が検出されたため適用できません: {0}.{1}",
+   "ko": "개인정보가 탐지되어 적용할 수 없습니다: {0}.{1}",
+   "re": "^개인정보가\\ 탐지되어\\ 적용할\\ 수\\ 없습니다:\\ (.+?)\\.(.+?)$",
+   "zh": "检测到个人信息,无法应用:{0}.{1}"
   },
   {
    "en": "Search history '{0}' was not found.",
@@ -16519,6 +16701,14 @@ CATALOG = {
    "zh": "条目 '{0}' 没有 master,无法修改其值。"
   },
   {
+   "en": "Unknown kid: {0}",
+   "es": "kid desconocido: {0}",
+   "ja": "不明な kid: {0}",
+   "ko": "알 수 없는 kid: {0}",
+   "re": "^알\\ 수\\ 없는\\ kid:\\ (.+?)$",
+   "zh": "未知的 kid:{0}"
+  },
+  {
    "en": "Unknown rule type: {0}",
    "es": "Tipo de regla desconocido: {0}",
    "ja": "不明なルールタイプです: {0}",
@@ -17911,6 +18101,14 @@ CATALOG = {
    "zh": "不支持的源类型:{0}"
   },
   {
+   "en": "Unsupported token version: {0}",
+   "es": "Versión de token no compatible: {0}",
+   "ja": "サポートされていないトークンバージョン: {0}",
+   "ko": "지원하지 않는 토큰 버전: {0}",
+   "re": "^지원하지\\ 않는\\ 토큰\\ 버전:\\ (.+?)$",
+   "zh": "不支持的令牌版本:{0}"
+  },
+  {
    "en": "Unsupported format: {0}",
    "es": "Formato no admitido: {0}",
    "ja": "サポートされていない形式です: {0}",
@@ -18469,6 +18667,14 @@ CATALOG = {
    "ko": "파일을 쓰지 못했습니다: {0}",
    "re": "^파일을\\ 쓰지\\ 못했습니다:\\ (.+?)$",
    "zh": "无法写入文件:{0}"
+  },
+  {
+   "en": "Failed to move the file: {0}",
+   "es": "No se pudo mover el archivo: {0}",
+   "ja": "ファイルを移動できませんでした: {0}",
+   "ko": "파일을 옮기지 못했습니다: {0}",
+   "re": "^파일을\\ 옮기지\\ 못했습니다:\\ (.+?)$",
+   "zh": "无法移动文件:{0}"
   },
   {
    "en": "Failed to read the file ({0}): {1}",
@@ -19316,11 +19522,23 @@ CATALOG = {
    "ja": "CI パイプラインの変更",
    "zh": "修改 CI 流水线"
   },
+  "DAG 생성": {
+   "en": "DAG generation",
+   "es": "Generación del DAG",
+   "ja": "DAG 生成",
+   "zh": "DAG 生成"
+  },
   "Deployment 생성": {
    "en": "Creating the Deployment",
    "es": "Crear el Deployment",
    "ja": "Deployment の作成",
    "zh": "创建 Deployment"
+  },
+  "Gitea 반영": {
+   "en": "Gitea sync",
+   "es": "Sincronización con Gitea",
+   "ja": "Gitea 反映",
+   "zh": "同步到 Gitea"
   },
   "Pull Request 병합": {
    "en": "Merging a Pull Request",
@@ -19507,6 +19725,12 @@ CATALOG = {
    "es": "Eliminar un precio unitario",
    "ja": "単価の削除",
    "zh": "删除单价"
+  },
+  "단계 조회": {
+   "en": "Step lookup",
+   "es": "Consulta de pasos",
+   "ja": "ステップ照会",
+   "zh": "步骤查询"
   },
   "대화": {
    "en": "Conversation",
@@ -19771,6 +19995,12 @@ CATALOG = {
    "es": "Consulta del historial de recopilación",
    "ja": "収集履歴の照会",
    "zh": "查询采集记录"
+  },
+  "스크립트 조회": {
+   "en": "Script lookup",
+   "es": "Consulta de scripts",
+   "ja": "スクリプト照会",
+   "zh": "脚本查询"
   },
   "시작": {
    "en": "Start",
@@ -20041,6 +20271,12 @@ CATALOG = {
    "es": "Volver a ejecutar",
    "ja": "再実行",
    "zh": "重新运行"
+  },
+  "재파싱 요청": {
+   "en": "Re-parse request",
+   "es": "Solicitud de reanálisis",
+   "ja": "再パース要求",
+   "zh": "重新解析请求"
   },
   "저장소 파일 수정": {
    "en": "Editing repository files",
