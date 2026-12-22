@@ -3,8 +3,9 @@
 이 파일은 모든 플랫폼 서비스에 **같은 내용으로** 들어간다. 고칠 때는 lib.iam-common 에서 고치고
 `tools/sync-platform.sh` 로 다시 퍼뜨린다(서비스에서 직접 고치지 않는다).
 
-이행기 동작: 예전 공용 시크릿(JWT_SECRET)으로 서명한 HS256 토큰과, IAM 이 서명한 RS256 토큰을
-함께 받는다. `IAM_JWKS_URL` 을 주지 않으면 RS256 은 받지 않는다 — 예전 동작 그대로다.
+IAM 이 서명한 RS256 토큰을 받는다(`IAM_JWKS_URL` 이 있어야 한다). 예전 공용 시크릿(JWT_SECRET)으로
+서명한 HS256 토큰은 기본으로 받지 않는다 — `IAM_ACCEPT_LEGACY_HS256=true` 를 명시한 곳(IAM 없는 예전
+설치 · 공용 키로 토큰을 만드는 테스트)에서만 받는다.
 
 설정(Flask config 에 없으면 환경 변수에서 읽는다):
   IAM_ISSUER      RS256 토큰의 `iss`. 예: https://api.example.com/api/v1
@@ -12,7 +13,7 @@
   IAM_AUDIENCE    이 서비스가 속한 솔루션 id(기본 platform). RS256 토큰의 `aud` 에 들어 있어야 한다.
                   쉼표로 여러 개를 주면 그중 하나만 맞아도 받는다 — 다른 솔루션 콘솔의 토큰으로도 불리는
                   서비스가 쓴다(예: toolgateway,platform).
-  IAM_ACCEPT_LEGACY_HS256   false 면 HS256 을 받지 않는다(전환 완료 후).
+  IAM_ACCEPT_LEGACY_HS256   true 면 HS256 도 받는다(기본 false — 2026-12-22 전환 완료 뒤 기본을 뒤집었다).
   JWT_SECRET · JWT_ISSUER · JWT_AUDIENCE   예전 HS256 검증 설정.
 """
 
@@ -111,7 +112,7 @@ class TokenVerifier:
                     토큰 `aud` 에 들어 있어야 한다. None 이면 검사하지 않는다
                     (IAM 자신의 서비스처럼 모든 솔루션의 토큰을 받는 경우).
     jwks          — JwksCache. 없으면 RS256 토큰을 받지 않는다.
-    legacy_secret — 이행기용 HS256 공용 시크릿. 없으면 HS256 토큰을 받지 않는다.
+    legacy_secret — 예전 HS256 공용 시크릿. 없으면 HS256 토큰을 받지 않는다.
     """
 
     def __init__(
@@ -241,7 +242,7 @@ def _truthy(value, default: bool) -> bool:
 
 def verifier_for(config, *, verify_aud: bool = True) -> TokenVerifier:
     """설정에 맞는 검증기(프로세스 안에서 설정 값별로 하나 — JWKS 캐시를 요청 사이에 나눠 쓴다)."""
-    accept_legacy = _truthy(_setting(config, "IAM_ACCEPT_LEGACY_HS256"), True)
+    accept_legacy = _truthy(_setting(config, "IAM_ACCEPT_LEGACY_HS256"), False)
     key = (
         _setting(config, "IAM_ISSUER"),
         _setting(config, "IAM_JWKS_URL"),
