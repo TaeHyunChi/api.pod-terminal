@@ -10,7 +10,8 @@ exec RoleBinding 도 함께). 이 서비스는 그 목록을 일반 사용자 �
 한다 — 저장만 하고 적용하지 않은 설정은 반영되지 않는다. 읽지 못하면 30초 뒤 다시 시도하고, 그동안은
 설정 ALLOWED_NAMESPACES 만 쓴다(다른 클러스터는 아무 것도 열지 않는다).
 
-volume-service 는 서비스 토큰(cluster_access._service_token)으로 부른다 — 사용자 토큰이 없어도 읽힌다.
+volume-service 는 IAM 서비스 토큰(cluster_access._service_token)으로 부른다 — 사용자 토큰이 없어도 읽힌다.
+IAM 에서 토큰을 받지 못하면 읽지 못한 것으로 다룬다(30초 뒤 다시).
 """
 
 from __future__ import annotations
@@ -24,6 +25,8 @@ import urllib.parse
 import urllib.request
 
 from flask import current_app
+
+from . import iam_service
 
 log = logging.getLogger(__name__)
 
@@ -53,7 +56,7 @@ def _fetch(cluster_key: str) -> list[str]:
 
 def granted(cluster_key: str = "") -> list[str]:
     """권한 설정에서 웹 터미널이 켜진 네임스페이스(그 클러스터). 설정이 없거나 읽지 못하면 []."""
-    if not current_app.config.get("VOLUME_SERVICE_URL") or not current_app.config.get("JWT_SECRET"):
+    if not current_app.config.get("VOLUME_SERVICE_URL"):
         return []
     now = time.monotonic()
     with _LOCK:
@@ -64,7 +67,14 @@ def granted(cluster_key: str = "") -> list[str]:
         items = _fetch(cluster_key)
         ok = True
         log.info("네임스페이스 권한 설정(웹 터미널, 클러스터 %r) %d개를 읽었습니다.", cluster_key or "플랫폼", len(items))
-    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as exc:
+    # ServiceTokenUnavailable — IAM 서비스 토큰을 받지 못했다(자격 미설정·발급 실패). 읽기 실패와 같이 다룬다.
+    except (
+        urllib.error.URLError,
+        TimeoutError,
+        ValueError,
+        OSError,
+        iam_service.ServiceTokenUnavailable,
+    ) as exc:
         log.warning("네임스페이스 권한 설정(웹 터미널) 목록을 읽지 못했습니다 — 30초 뒤 다시: %s", exc)
         items, ok = (list(hit[2]) if hit else []), False
     with _LOCK:

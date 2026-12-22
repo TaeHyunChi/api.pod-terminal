@@ -11,18 +11,18 @@
   IAM_CLIENT_ID       등록된 서비스 클라이언트 id. 토큰의 `sub` 는 `svc:<id>` 가 된다.
   IAM_CLIENT_SECRET   그 비밀값
 
-쓰는 법 — 자체 서명하던 함수의 맨 앞에서:
+쓰는 법:
 
-    token = iam_service.client_token(current_app.config)
-    if token:
-        return token
-    ... (예전 자체 서명 — 자격을 주기 전까지, 그리고 IAM 이 잠시 닿지 않을 때의 이행기 경로)
+    token = iam_service.require_client_token(current_app.config)
+
+공용 시크릿으로 직접 서명하는 경로는 없다(받는 쪽이 HS256 을 받지 않는다). 자격이 없거나 발급하지 못하면
+`ServiceTokenUnavailable` 이 난다 — 호출부가 자기 오류로 바꿔 올리거나 그대로 둔다.
 
 사용자를 대신하는 토큰(스케줄 실행 · 배치)은 `delegated_token(config, user_id)`, 사람 없는 에이전트 실행은
 `agent_run_token(config, agent_id, source, ttl)` 로 받는다(`POST /auth/delegate`).
 
-자격이 없으면 None 을 돌려준다. 자격이 있는데 발급에 실패해도 None 이다(경고 로그) — 호출부가 예전 경로로
-내려간다. 공용 시크릿을 받지 않게 된 뒤에는 그 토큰이 거절되므로, 실패는 상대 서비스의 401 로 드러난다.
+`client_token` · `delegated_token` · `agent_run_token` 은 자격이 없거나 발급하지 못하면 None 을 돌려준다(경고 로그).
+못 받은 것을 그냥 넘기지 않으려면 `require_client_token` 을 쓴다.
 """
 
 import base64
@@ -104,6 +104,22 @@ def client_token(config, *, skew: float = 30.0, timeout: float = 5.0) -> str | N
         return None
 
 
+class ServiceTokenUnavailable(RuntimeError):
+    """IAM 서비스 토큰을 받지 못했다 — 자격(IAM_TOKEN_URL · IAM_CLIENT_ID · IAM_CLIENT_SECRET)이 없거나 발급 실패."""
+
+
+def require_client_token(config, *, timeout: float = 5.0) -> str:
+    """IAM 서비스 클라이언트 토큰. 받지 못하면 `ServiceTokenUnavailable` — 공용 시크릿 서명으로 내려가지 않는다."""
+    token = client_token(config, timeout=timeout)
+    if token:
+        return token
+    if not configured(config):
+        raise ServiceTokenUnavailable(
+            "IAM 서비스 클라이언트 자격이 없습니다(IAM_TOKEN_URL · IAM_CLIENT_ID · IAM_CLIENT_SECRET)."
+        )
+    raise ServiceTokenUnavailable("IAM 에서 서비스 토큰을 받지 못했습니다.")
+
+
 def _delegate(config, body: dict, timeout: float) -> str | None:
     """`POST /auth/delegate` — 이 서비스의 클라이언트 토큰으로 부른다. 실패하면 None."""
     url = _setting(config, "IAM_DELEGATE_URL")
@@ -137,7 +153,7 @@ def delegated_token(
     """사용자를 대신해 부를 토큰(스케줄 실행 · 배치) — 클라이언트에 범위 `iam.token.delegate` 가 있어야 한다.
 
     역할 · 권한은 IAM 이 **지금의 사용자**에서 다시 읽는다(저장해 둔 옛 역할을 싣지 않는다). 자격이 없거나,
-    사용자가 없거나, 발급하지 못하면 None — 호출부가 예전 자체 서명(이행기)이나 서비스 토큰으로 내려간다.
+    사용자가 없거나, 발급하지 못하면 None — 호출부가 서비스 토큰으로 내려가거나 실패로 처리한다.
     캐시하지 않는다(작업마다 한 번 받는 토큰이다).
     """
     if not user_id or not configured(config):

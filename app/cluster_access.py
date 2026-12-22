@@ -19,7 +19,6 @@ kubeconfig 해석은 k8s-cluster-service `app/target_cluster.py` 의 사본이�
 from __future__ import annotations
 
 import base64
-import datetime as dt
 import json
 import logging
 import os
@@ -31,7 +30,6 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-import jwt
 import yaml
 from flask import current_app
 
@@ -41,8 +39,6 @@ _SA_DIR = "/var/run/secrets/kubernetes.io/serviceaccount"
 TOKEN_PATH = f"{_SA_DIR}/token"
 CA_PATH = f"{_SA_DIR}/ca.crt"
 
-#: k8s-cluster-service 의 서비스 전용 경로가 요구하는 `sub` 접두어(`svc:`).
-SERVICE_SUBJECT = "svc:pod-terminal-service"
 CACHE_SECONDS = 60.0
 
 _cache: dict[str, tuple[float, Access]] = {}
@@ -155,33 +151,32 @@ def resolve(cluster_id: str | None) -> Access:
 
 
 def _service_token() -> str:
-    # IAM 서비스 클라이언트 자격이 있으면 그 토큰(RS256)을 쓴다 — app/iam_service.py. 없으면 아래 자체 서명.
+    """IAM 서비스 클라이언트 토큰(RS256) — app/iam_service.py. 받지 못하면 `ServiceTokenUnavailable`.
+
+    공용 시크릿(HS256)으로 직접 서명하지 않는다 — 받는 쪽이 거부한다.
+    """
     from . import iam_service
 
-    issued = iam_service.client_token(current_app.config)
-    if issued:
-        return issued
-    now = dt.datetime.now(dt.UTC)
-    return jwt.encode(
-        {
-            "sub": SERVICE_SUBJECT,
-            "roleIds": ["seed-admin"],
-            "iat": now,
-            "exp": now + dt.timedelta(seconds=120),
-        },
-        current_app.config["JWT_SECRET"],
-        algorithm=current_app.config.get("JWT_ALGORITHM", "HS256"),
-    )
+    return iam_service.require_client_token(current_app.config)
 
 
 def _credentials(cluster_id: str) -> dict:
     base = (current_app.config.get("K8S_CLUSTER_SERVICE_URL") or "").rstrip("/")
-    if not base or not current_app.config.get("JWT_SECRET"):
+    if not base:
         raise ClusterAccessError("다른 클러스터에 붙을 설정(K8S_CLUSTER_SERVICE_URL)이 없습니다.")
+    from . import iam_service
+
+    try:
+        token = _service_token()
+    except iam_service.ServiceTokenUnavailable as exc:
+        log.warning("클러스터 %s 자격 조회 실패 — IAM 서비스 토큰을 받지 못했습니다: %s", cluster_id, exc)
+        raise ClusterAccessError(
+            "IAM 서비스 토큰을 받지 못해 클러스터 접속 정보를 가져올 수 없습니다."
+        ) from None
     req = urllib.request.Request(  # noqa: S310 - 설정으로 주입한 내부 URL
         f"{base}/clusters/{urllib.parse.quote(cluster_id, safe='')}/credentials"
     )
-    req.add_header("Authorization", f"Bearer {_service_token()}")
+    req.add_header("Authorization", f"Bearer {token}")
     try:
         with urllib.request.urlopen(req, timeout=5) as res:  # noqa: S310
             body = json.loads(res.read() or b"{}")

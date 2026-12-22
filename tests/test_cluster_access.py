@@ -151,3 +151,67 @@ def test_remote_system_namespaces_are_admin_only(app, client, monkeypatch):
         res = client.get(url, headers=manager)
         assert res.status_code == 403 and res.get_json()["code"] == "ADMIN_ONLY", ns
         assert client.get(url, headers=plain).get_json()["code"] == "FORBIDDEN", ns
+
+
+# --- 서비스 토큰 — IAM 에서만 받는다(공용 시크릿 HS256 자체 서명은 없앴다) ---------------------------------
+def test_credentials_call_uses_iam_service_token(app, monkeypatch):
+    import io
+    import urllib.request
+
+    from app import iam_service
+
+    seen = []
+
+    def fake_urlopen(req, timeout=None):
+        seen.append((req.full_url, req.get_header("Authorization")))
+        return io.BytesIO(b'{"clusterId": "c-remote", "kubeconfig": ""}')
+
+    monkeypatch.undo()  # 이 파일의 autouse 픽스처가 _credentials 를 갈아끼웠다면 되돌린다
+    monkeypatch.setattr(iam_service, "client_token", lambda config, **_kw: "iam-service-token")
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    app.config["K8S_CLUSTER_SERVICE_URL"] = "http://k8s-cluster.test/api/v1"
+    with app.app_context():
+        assert cluster_access._credentials("c-remote")["clusterId"] == "c-remote"  # noqa: SLF001
+    assert seen == [("http://k8s-cluster.test/api/v1/clusters/c-remote/credentials", "Bearer iam-service-token")]
+
+
+def test_credentials_fail_as_cluster_access_error_without_iam_token(app, monkeypatch):
+    """IAM 토큰을 받지 못하면 ClusterAccessError — 호출하지 않고, JWT_SECRET 이 있어도 자체 서명하지 않는다."""
+    import urllib.request
+
+    import jwt as pyjwt
+
+    from app import iam_service
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("IAM 토큰이 없는데 호출하거나 자체 서명했다")
+
+    monkeypatch.undo()
+    monkeypatch.setattr(iam_service, "client_token", lambda config, **_kw: None)
+    monkeypatch.setattr(urllib.request, "urlopen", forbidden)
+    monkeypatch.setattr(pyjwt, "encode", forbidden)
+    app.config.update(K8S_CLUSTER_SERVICE_URL="http://k8s-cluster.test/api/v1", JWT_SECRET="s3cret")
+    with app.app_context():
+        with pytest.raises(iam_service.ServiceTokenUnavailable):
+            cluster_access._service_token()  # noqa: SLF001
+        with pytest.raises(cluster_access.ClusterAccessError, match="IAM 서비스 토큰"):
+            cluster_access._credentials("c-remote")  # noqa: SLF001
+
+
+def test_grants_are_empty_when_iam_token_unavailable(app, monkeypatch):
+    """권한 설정 조회도 IAM 토큰이 없으면 읽지 못한 것으로 다룬다 — 예외를 올리지 않고 []."""
+    import urllib.request
+
+    from app import granted, iam_service
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("IAM 토큰이 없는데 volume-service 를 불렀다")
+
+    monkeypatch.undo()
+    granted.reset()
+    monkeypatch.setattr(iam_service, "client_token", lambda config, **_kw: None)
+    monkeypatch.setattr(urllib.request, "urlopen", forbidden)
+    app.config.update(VOLUME_SERVICE_URL="http://volume.test/api/v1", JWT_SECRET="s3cret")
+    with app.app_context():
+        assert granted.granted("") == []
+    granted.reset()
