@@ -338,6 +338,12 @@ CATALOG = {
    "ja": "Harbor イメージではないため、スキャンを要求できません。",
    "zh": "该镜像不是 Harbor 镜像,无法请求扫描。"
   },
+  "IAM 서비스 클라이언트 자격이 없습니다(IAM_TOKEN_URL · IAM_CLIENT_ID · IAM_CLIENT_SECRET).": {
+   "en": "IAM service client credentials are not configured (IAM_TOKEN_URL · IAM_CLIENT_ID · IAM_CLIENT_SECRET).",
+   "es": "No hay credenciales de cliente de servicio de IAM (IAM_TOKEN_URL · IAM_CLIENT_ID · IAM_CLIENT_SECRET).",
+   "ja": "IAM サービスクライアントの資格情報がありません (IAM_TOKEN_URL · IAM_CLIENT_ID · IAM_CLIENT_SECRET)。",
+   "zh": "缺少 IAM 服务客户端凭据 (IAM_TOKEN_URL · IAM_CLIENT_ID · IAM_CLIENT_SECRET)。"
+  },
   "IAM 서비스 토큰을 받지 못해 tool-service 에 인증할 수 없습니다.": {
    "en": "Cannot authenticate with tool-service because an IAM service token could not be obtained.",
    "es": "No se puede autenticar con tool-service porque no se pudo obtener un token de servicio de IAM.",
@@ -361,6 +367,24 @@ CATALOG = {
    "es": "No se puede obtener la información de acceso al clúster porque no se pudo obtener un token de servicio de IAM.",
    "ja": "IAM サービストークンを取得できないため、クラスター接続情報を取得できません。",
    "zh": "未能获取 IAM 服务令牌,无法获取集群访问信息。"
+  },
+  "IAM 에서 서비스 토큰을 받지 못했습니다.": {
+   "en": "Could not obtain a service token from IAM.",
+   "es": "No se pudo obtener un token de servicio de IAM.",
+   "ja": "IAM からサービストークンを取得できませんでした。",
+   "zh": "未能从 IAM 获取服务令牌。"
+  },
+  "IAM 에서 소유자 위임 토큰을 받지 못했습니다(IAM_TOKEN_URL · IAM_CLIENT_ID · IAM_CLIENT_SECRET 확인).": {
+   "en": "Could not obtain an owner delegation token from IAM (check IAM_TOKEN_URL · IAM_CLIENT_ID · IAM_CLIENT_SECRET).",
+   "es": "No se pudo obtener de IAM un token delegado del propietario (compruebe IAM_TOKEN_URL · IAM_CLIENT_ID · IAM_CLIENT_SECRET).",
+   "ja": "IAM から所有者の委任トークンを取得できませんでした (IAM_TOKEN_URL · IAM_CLIENT_ID · IAM_CLIENT_SECRET を確認)。",
+   "zh": "未能从 IAM 获取所有者委托令牌 (请检查 IAM_TOKEN_URL · IAM_CLIENT_ID · IAM_CLIENT_SECRET)。"
+  },
+  "IAM 에서 신청자 위임 토큰을 받지 못했습니다(IAM_TOKEN_URL · IAM_CLIENT_ID · IAM_CLIENT_SECRET 확인).": {
+   "en": "Could not obtain a requester delegation token from IAM (check IAM_TOKEN_URL · IAM_CLIENT_ID · IAM_CLIENT_SECRET).",
+   "es": "No se pudo obtener de IAM un token delegado del solicitante (compruebe IAM_TOKEN_URL · IAM_CLIENT_ID · IAM_CLIENT_SECRET).",
+   "ja": "IAM から申請者の委任トークンを取得できませんでした (IAM_TOKEN_URL · IAM_CLIENT_ID · IAM_CLIENT_SECRET を確認)。",
+   "zh": "未能从 IAM 获取申请人委托令牌 (请检查 IAM_TOKEN_URL · IAM_CLIENT_ID · IAM_CLIENT_SECRET)。"
   },
   "IAM 에서 실행기 토큰을 받지 못했습니다.": {
    "en": "The runner token could not be obtained from IAM.",
@@ -5654,11 +5678,23 @@ CATALOG = {
    "ja": "サービングに登録されたモデルがないため、実行できません。",
    "zh": "服务中没有已注册的模型,因此无法运行。"
   },
+  "서빙이 실행 중이 아니라 embed 를 호출할 수 없습니다.": {
+   "en": "The serving is not running, so embed cannot be called.",
+   "es": "El serving no está en ejecución, por lo que no se puede llamar a embed.",
+   "ja": "サービングが実行中でないため、embed を呼び出せません。",
+   "zh": "服务未在运行,无法调用 embed。"
+  },
   "서빙이 실행 중이 아니라 rerank 를 호출할 수 없습니다.": {
    "en": "The serving is not running, so rerank cannot be called.",
    "es": "El servicio no está en ejecución, por lo que no se puede llamar a rerank.",
    "ja": "サービングが実行中ではないため、rerank を呼び出せません。",
    "zh": "服务未在运行,因此无法调用 rerank。"
+  },
+  "서빙이 올바른 embeddings 배열을 주지 않았습니다.": {
+   "en": "The serving did not return a valid embeddings array.",
+   "es": "El serving no devolvió una matriz de embeddings válida.",
+   "ja": "サービングが正しい embeddings 配列を返しませんでした。",
+   "zh": "服务未返回有效的 embeddings 数组。"
   },
   "서빙이 올바른 scores 배열을 주지 않았습니다.": {
    "en": "The serving did not return a valid scores array.",
@@ -5959,6 +5995,12 @@ CATALOG = {
    "es": "Registro de un sujeto medido: complexión, mediciones de la marcha, ubicación de los archivos de origen (c3d/trc/mot) y condiciones de medición. Suba los archivos al bucket del conjunto de datos y luego indique las rutas.",
    "ja": "実測被験者一人の記録 — 体格・歩行計測・元ファイル(c3d/trc/mot)の場所と計測条件。ファイルはデータセットのバケットにアップロードしてからパスを記入します。",
    "zh": "一名实测受试者的记录 — 体格、步态测量、源文件(c3d/trc/mot)位置及测量条件。请先将文件上传到数据集存储桶，再填写路径。"
+  },
+  "실행 Job 을 만들 수 없습니다 — 클러스터 안이 아니거나 AGENT_RUNTIME_NAMESPACE 가 없습니다.": {
+   "en": "Cannot create the run Job — not running inside a cluster, or AGENT_RUNTIME_NAMESPACE is not set.",
+   "es": "No se puede crear el Job de ejecución: no se está dentro de un clúster o falta AGENT_RUNTIME_NAMESPACE.",
+   "ja": "実行 Job を作成できません — クラスター内ではないか、AGENT_RUNTIME_NAMESPACE がありません。",
+   "zh": "无法创建运行 Job — 不在集群内,或未设置 AGENT_RUNTIME_NAMESPACE。"
   },
   "실행 Pod 가 유실되었습니다 — 재실행해 주세요.": {
    "en": "The execution Pod was lost — please run it again.",
@@ -6937,6 +6979,12 @@ CATALOG = {
    "es": "Este serving no admite llamadas chat. Debe ser un serving externo o un serving interno con el parámetro chat-format=openai (o engine=vllm).",
    "ja": "このサービングはchat呼び出しをサポートしていません。外部サービング、またはパラメーターchat-format=openai(またはengine=vllm)の内部サービングである必要があります。",
    "zh": "此服务不支持 chat 调用。必须是外部服务,或参数为 chat-format=openai(或 engine=vllm)的内部服务。"
+  },
+  "이 서빙은 embed 를 제공하지 않습니다(내부 런타임 서빙 전용).": {
+   "en": "This serving does not provide embed (internal runtime servings only).",
+   "es": "Este serving no ofrece embed (solo para servings de runtime interno).",
+   "ja": "このサービングは embed を提供していません (内部ランタイムのサービング専用)。",
+   "zh": "此服务不提供 embed (仅限内部运行时服务)。"
   },
   "이 서빙은 rerank 를 제공하지 않습니다(내부 런타임 서빙 전용).": {
    "en": "This serving does not provide rerank (internal runtime servings only).",
