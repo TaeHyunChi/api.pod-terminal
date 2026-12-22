@@ -12,9 +12,11 @@ data:
   LOG_LEVEL: INFO
   JSON_LOGS: "true"
   JWT_ALGORITHM: HS256
-  # IAM 이 서명한 RS256 토큰도 받는다(JWKS 검증). 예전 HS256 은 이행기 동안 함께 받는다.
+  # IAM 이 서명한 RS256 토큰을 JWKS 로 검증한다.
   IAM_ISSUER: "https://api.oncloud-ai.co.kr/api/v1"
   IAM_JWKS_URL: "http://iam-auth.oncloud-ai-iam.svc.cluster.local:8200/api/v1/.well-known/jwks.json"
+  # 공용 키로 서명한 HS256 토큰은 받지 않는다(전환 완료). 되돌릴 때만 "true".
+  IAM_ACCEPT_LEGACY_HS256: "false"
   AUTH_DISABLED: "false"
   # 터미널은 응답이 끝나지 않는다. 워커당 스레드 수가 곧 동시 접속 수이고,
   # 연결 하나가 컨테이너를 읽는 스레드를 하나 더 쓴다.
