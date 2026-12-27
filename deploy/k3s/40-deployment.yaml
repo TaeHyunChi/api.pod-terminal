@@ -14,11 +14,12 @@ spec:
   replicas: 1
   revisionHistoryLimit: 3
   strategy:
+    # 새 파드가 Ready 가 된 뒤에 옛 파드를 내린다 — 교체하는 동안 끊기지 않는다. 요청이 작아 노드가 거의 차도 한 개 더 뜬다.
+    # 자리가 없어 새 파드가 뜨지 못하면 롤아웃이 멈추는데, CI 배포(인스톨러의 bin/deploy.sh)는 제한 시간 뒤 앞 리비전으로 되돌린다.
+    # 교체하는 동안 파드가 잠깐 둘이다 — 주기 작업이나 큐 소비자를 서비스 안에서 돌리게 되면 중복 실행을 먼저 본다.
     rollingUpdate:
-      # 워커가 1대라 maxSurge 를 두면 새 Pod 이 뜰 자리가 없다.
-      # 교체 중 WebSocket 이 끊기지만 화면이 다시 붙는다.
-      maxUnavailable: 1
-      maxSurge: 0
+      maxUnavailable: 0
+      maxSurge: 1
     type: RollingUpdate
   selector:
     matchLabels:
